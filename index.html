@@ -1,0 +1,1208 @@
+<!doctype html>
+<html lang='en'>
+<head>
+<meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1'>
+<title>BiRAGAS · AML Exit Financial Projection · Ayass Bioscience</title>
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
+<style>
+  :root {
+    --bg-1: #0a1929; --bg-2: #0f2a44; --bg-3: #1e3a5f;
+    --txt: #ffffff; --txt-muted: #c9d4e3;
+    --accent: #4fc3f7; --accent-2: #81d4fa;
+    --hi: #ffd54f; --good: #81c784; --bad: #e57373; --warn: #ffb74d;
+    --tier-a: #64b5f6; --tier-b: #ba68c8; --tier-c: #4db6ac; --tier-d: #ff8a65;
+    --card-bg: rgba(255,255,255,0.06); --card-border: rgba(255,255,255,0.18);
+  }
+  *,*::before,*::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; height: 100%; }
+  body {
+    background: linear-gradient(135deg, var(--bg-1) 0%, var(--bg-2) 50%, var(--bg-3) 100%);
+    background-attachment: fixed; color: var(--txt);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    font-size: 16px; line-height: 1.55; overflow: hidden;
+  }
+  .logo-bar {
+    position: fixed; top: 18px; left: 24px; z-index: 100;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .logo-bar img { height: 56px; opacity: 0.95; }
+  .logo-bar .brand {
+    font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--txt-muted); border-left: 2px solid var(--accent); padding-left: 12px;
+  }
+  .deck { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
+  .slide {
+    position: absolute; inset: 0; padding: 110px 80px 90px 80px;
+    opacity: 0; transform: translateX(40px);
+    transition: opacity 0.5s, transform 0.5s; pointer-events: none;
+    overflow-y: auto;
+  }
+  .slide.active { opacity: 1; transform: translateX(0); pointer-events: auto; }
+  .slide-inner { max-width: 1400px; margin: 0 auto; }
+  .slide-foot {
+    position: absolute; bottom: 18px; left: 80px; right: 80px;
+    display: flex; justify-content: space-between; color: var(--txt-muted);
+    font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase;
+    border-top: 1px solid rgba(255,255,255,0.12); padding-top: 12px;
+  }
+  h1 { font-size: 28px; line-height: 1.2; margin: 0 0 16px 0; color: var(--txt); font-weight: 700; }
+  h2 { font-size: 20px; margin: 0 0 12px 0; color: var(--accent-2); font-weight: 500; }
+  h3 { font-size: 16px; margin: 0 0 8px 0; color: var(--accent); font-weight: 600; }
+  p, li { font-size: 14px; color: var(--txt); }
+  p.lead { font-size: 16px; color: var(--txt-muted); }
+  p.subtitle { font-size: 17px; color: var(--accent-2); margin-top: 0; }
+  p.note { font-size: 12.5px; color: var(--txt-muted); font-style: italic; margin-top: 14px; }
+  p.kv { font-size: 12.5px; color: var(--txt-muted); margin: 4px 0; }
+  p.hint { font-size: 12px; color: var(--txt-muted); letter-spacing: 0.1em; }
+  ul, ol { padding-left: 22px; margin: 8px 0; }
+  li { margin: 4px 0; }
+  b, strong { color: #fff; font-weight: 700; }
+  span.good, td.good { color: var(--good); font-weight: 600; }
+  span.bad, td.bad { color: var(--bad); font-weight: 600; }
+  span.warn, td.warn { color: var(--warn); font-weight: 600; }
+  .hero { text-align: center; padding-top: 30px; }
+  .hero h1 { font-size: 50px; }
+  .hero h2 { font-size: 24px; color: var(--accent-2); }
+  .hero .meta { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; max-width: 720px; margin: 32px auto; }
+  .hero .meta > div {
+    display: flex; flex-direction: column; gap: 4px; background: var(--card-bg);
+    border: 1px solid var(--card-border); border-radius: 8px; padding: 12px 16px;
+  }
+  .hero .meta .lbl { font-size: 11px; color: var(--txt-muted); text-transform: uppercase; letter-spacing: 0.1em; }
+  .hero .meta .val { font-size: 14px; }
+  .card { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 10px; padding: 16px; }
+  .card.hi { border-color: var(--accent); background: rgba(79,195,247,0.08); }
+  .card.warn { border-color: var(--warn); background: rgba(255,183,77,0.08); }
+  .grid { display: grid; gap: 12px; margin: 10px 0; }
+  .grid.two { grid-template-columns: repeat(2, 1fr); }
+  .grid.three { grid-template-columns: repeat(3, 1fr); }
+  .grid.four { grid-template-columns: repeat(4, 1fr); }
+  .grid.stat { grid-template-columns: repeat(4, 1fr); }
+  .stat-tile {
+    background: var(--card-bg); border: 1px solid var(--card-border);
+    border-radius: 10px; padding: 16px; text-align: center;
+  }
+  .stat-tile .num { font-size: 30px; font-weight: 700; color: var(--accent); }
+  .stat-tile .lbl { font-size: 11px; color: var(--txt-muted); text-transform: uppercase; letter-spacing: 0.08em; margin-top: 4px; }
+  td.tA { color: var(--tier-a); font-weight: 700; text-align: center; }
+  td.tB { color: var(--tier-b); font-weight: 700; text-align: center; }
+  td.tC { color: var(--tier-c); font-weight: 700; text-align: center; }
+  td.tD { color: var(--tier-d); font-weight: 700; text-align: center; }
+  table.tbl { width: 100%; border-collapse: collapse; margin: 6px 0; }
+  table.tbl th, table.tbl td {
+    text-align: left; padding: 7px 9px; border-bottom: 1px solid rgba(255,255,255,0.12);
+    font-size: 12.5px; vertical-align: top;
+  }
+  table.tbl.small th, table.tbl.small td { font-size: 11.5px; padding: 5px 7px; }
+  table.tbl thead th {
+    background: rgba(79,195,247,0.15); color: var(--accent-2);
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600;
+    border-bottom: 2px solid var(--accent);
+  }
+  table.tbl tbody tr:hover { background: rgba(255,255,255,0.04); }
+  table.tbl td.hi { color: var(--hi); font-weight: 600; }
+  .callout {
+    background: linear-gradient(90deg, rgba(79,195,247,0.10), rgba(79,195,247,0.04));
+    border-left: 4px solid var(--accent); padding: 12px 16px; border-radius: 6px;
+    margin: 12px 0; font-size: 13px;
+  }
+  .chart {
+    width: 100%; height: 380px; margin: 12px 0;
+    background: rgba(255,255,255,0.03); border: 1px solid var(--card-border);
+    border-radius: 10px; padding: 8px;
+  }
+  .nav {
+    position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+    display: flex; gap: 12px; align-items: center; z-index: 100;
+    background: rgba(10,25,41,0.85); backdrop-filter: blur(8px);
+    border: 1px solid var(--card-border); border-radius: 999px; padding: 8px 16px;
+  }
+  .nav button {
+    background: transparent; border: 1px solid rgba(255,255,255,0.25); color: var(--txt);
+    padding: 6px 14px; border-radius: 999px; cursor: pointer; font-size: 13px; font-weight: 500;
+  }
+  .nav button:hover { background: rgba(79,195,247,0.20); border-color: var(--accent); }
+  .nav .progress { font-size: 12px; color: var(--txt-muted); padding: 0 8px; }
+  .nav .play-btn { background: var(--accent); color: var(--bg-1); border-color: var(--accent); font-weight: 600; }
+  .audio-bar { position: fixed; top: 0; left: 0; height: 3px; width: 0%;
+    background: linear-gradient(90deg, var(--accent), var(--hi)); z-index: 200; transition: width 0.1s linear; }
+  .toc-toggle {
+    position: fixed; top: 18px; right: 24px; z-index: 100;
+    background: rgba(10,25,41,0.85); backdrop-filter: blur(8px);
+    border: 1px solid var(--card-border); border-radius: 8px;
+    padding: 8px 14px; color: var(--txt); cursor: pointer; font-size: 13px;
+  }
+  .toc {
+    position: fixed; top: 0; right: 0; width: 360px; height: 100vh;
+    background: rgba(10,25,41,0.97); backdrop-filter: blur(12px);
+    border-left: 1px solid var(--card-border); transform: translateX(100%);
+    transition: transform 0.3s; overflow-y: auto; z-index: 99; padding: 70px 20px 20px 20px;
+  }
+  .toc.open { transform: translateX(0); }
+  .toc h3 { font-size: 14px; color: var(--accent-2); margin: 0 0 14px 0; }
+  .toc a {
+    display: block; padding: 7px 12px; margin: 2px 0;
+    color: var(--txt-muted); text-decoration: none; font-size: 12px;
+    border-radius: 6px; border-left: 2px solid transparent;
+  }
+  .toc a:hover { background: rgba(79,195,247,0.10); color: var(--txt); border-left-color: var(--accent); }
+  .toc a.active { background: rgba(79,195,247,0.18); color: var(--txt); border-left-color: var(--accent); }
+  .toc a .num { display: inline-block; width: 32px; color: var(--accent); font-weight: 600; }
+</style>
+</head>
+<body>
+  <div class='audio-bar' id='audioBar'></div>
+  <div class='logo-bar'>
+    <img src='assets/ayass_logo_white.png' alt='Ayass Bioscience'>
+    <div class='brand'>BiRAGAS · AML Exit · Series A · 2026</div>
+  </div>
+  <button class='toc-toggle' id='tocToggle'>☰ Outline</button>
+  <aside class='toc' id='toc'>
+    <h3>Outline · 32 slides</h3>
+    <a href='#' data-go='1'><span class='num'>01</span> BiRAGAS · AML Exit Financial Projection</a><a href='#' data-go='2'><span class='num'>02</span> Executive Summary</a><a href='#' data-go='3'><span class='num'>03</span> Two-Bucket Investment Thesis</a><a href='#' data-go='4'><span class='num'>04</span> Why AML Is the Right Wedge</a><a href='#' data-go='5'><span class='num'>05</span> BiRAGAS · 4-Tier Evidence Hierarchy</a><a href='#' data-go='6'><span class='num'>06</span> WDR4 · Highest-Scoring Single Target</a><a href='#' data-go='7'><span class='num'>07</span> CCT8 + IKZF1 · Highest Synergy in Dataset</a><a href='#' data-go='8'><span class='num'>08</span> LINC00494 · Largest Single Effect · Highest Novelty</a><a href='#' data-go='9'><span class='num'>09</span> US A.M.L. Mortality Landscape</a><a href='#' data-go='10'><span class='num'>10</span> FLT3 Prevalence — The Addressable Wedge</a><a href='#' data-go='11'><span class='num'>11</span> FLT3 Resistance Mechanisms</a><a href='#' data-go='12'><span class='num'>12</span> FLT3-Resistance Mortality · Calculation Chain</a><a href='#' data-go='13'><span class='num'>13</span> 5.7 mo = Advanced Pancreatic Cancer Territory</a><a href='#' data-go='14'><span class='num'>14</span> Tier A/B/C/D × Clinical Population × Asset Value</a><a href='#' data-go='15'><span class='num'>15</span> Tier A · Pan-AML Drivers</a><a href='#' data-go='16'><span class='num'>16</span> Tier B · FLT3-ITD-Stage Agnostic</a><a href='#' data-go='17'><span class='num'>17</span> Tier C · Pre-Resistance Sensitisers</a><a href='#' data-go='18'><span class='num'>18</span> Tier D · Acquired Resistance Salvage</a><a href='#' data-go='19'><span class='num'>19</span> Resistance Bypass Map · Why BiRAGAS Works Where SOC Fails</a><a href='#' data-go='20'><span class='num'>20</span> Per-Target Risk-Adjusted NPV · 5-Axis Portfolio</a><a href='#' data-go='21'><span class='num'>21</span> Stage-Gate Probability of Success · Industry × BiRAGAS Premium</a><a href='#' data-go='22'><span class='num'>22</span> Platform Comparables · AI-Bio Multiples</a><a href='#' data-go='23'><span class='num'>23</span> 5-Year Revenue Build · Platform + AML Carve</a><a href='#' data-go='24'><span class='num'>24</span> P&amp;L 5-Year · EBITDA Breakeven Year 4</a><a href='#' data-go='25'><span class='num'>25</span> AML Revenue Carve · Within Total</a><a href='#' data-go='26'><span class='num'>26</span> Cash Flow &amp; Runway · 5-Year</a><a href='#' data-go='27'><span class='num'>27</span> Use of $20M Series A · AML Wedge Highlighted</a><a href='#' data-go='28'><span class='num'>28</span> Cap Table · Pre Seed → Exit Dilution</a><a href='#' data-go='29'><span class='num'>29</span> Exit Scenarios · Year × Value × Multiple</a><a href='#' data-go='30'><span class='num'>30</span> Strategic Acquirer Universe · Eight Categories</a><a href='#' data-go='31'><span class='num'>31</span> Two-Way Sensitivity · Revenue × Multiple</a><a href='#' data-go='32'><span class='num'>32</span> The Ask · The Decision</a>
+  </aside>
+  <main class='deck' id='deck'>
+    
+    <section class='slide' data-idx='1' aria-label='BiRAGAS · AML Exit Financial Projection'>
+      <div class='slide-inner'>
+        
+<div class='hero'>
+  <h1>BiRAGAS</h1>
+  <h2>AML Discovery Output · Financial Projection & Exit Brief</h2>
+  <p class='subtitle'>How a single indication output validates a $1B–$6B platform exit thesis</p>
+  <div class='meta'>
+    <div><span class='lbl'>Issuer</span><span class='val'>Ayass Bioscience, LLC · Frisco, TX</span></div>
+    <div><span class='lbl'>Round</span><span class='val'>Series A · $20M · Preferred Equity</span></div>
+    <div><span class='lbl'>Pre-money</span><span class='val'>$80M – $120M</span></div>
+    <div><span class='lbl'>Audience</span><span class='val'>AI investors · Biotech investors · Under NDA</span></div>
+  </div>
+  <p class='hint'>32 slides · Jenny Neural narration · Use ←/→ or play/pause</p>
+</div>
+
+      </div>
+      <div class='slide-foot'>
+        <span class='page'>01 / 32</span>
+        <span class='ttl'>BiRAGAS · AML Exit Financial Projection</span>
+      </div>
+    </section>
+    
+    <section class='slide' data-idx='2' aria-label='Executive Summary'>
+      <div class='slide-inner'>
+        
+<h1>The investment headline</h1>
+<table class='tbl'>
+  <thead><tr><th>Metric</th><th>Value</th><th>Comment</th></tr></thead>
+  <tbody>
+    <tr><td>Series A round</td><td><b>$20.0M</b></td><td>Preferred equity · 24-month use-of-funds horizon</td></tr>
+    <tr><td>Pre-money valuation</td><td>$80M–$120M</td><td>Lead-investor negotiable · 14–20% Series A ownership</td></tr>
+    <tr><td>AML asset NPV (risk-adjusted)</td><td class='hi'>$340M–$1.82B</td><td>5-axis portfolio · stage-specific PoS</td></tr>
+    <tr><td>Platform exit base case (Y5)</td><td class='hi'>$3.0B</td><td>25.5× Series A multiple · 92% IRR</td></tr>
+    <tr><td>Platform exit upside (Y5)</td><td class='hi'>$6.0B</td><td>51× multiple · 120% IRR</td></tr>
+    <tr><td>Strategic acquisition (Y4)</td><td>$1.5B</td><td>12.8× multiple · 89% IRR</td></tr>
+    <tr><td>Downside (Y6)</td><td>$1.0B</td><td>8.5× multiple · 53% IRR · floor scenario</td></tr>
+  </tbody>
+</table>
+<div class='callout'><b>Bottom line:</b> AML alone underwrites the Series A floor; the platform multiplies.</div>
+
+      </div>
+      <div class='slide-foot'>
+        <span class='page'>02 / 32</span>
+        <span class='ttl'>Executive Summary</span>
+      </div>
+    </section>
+    
+    <section class='slide' data-idx='3' aria-label='Two-Bucket Investment Thesis'>
+      <div class='slide-inner'>
+        
+<h1>One round · two parallel sources of value</h1>
+<div class='grid two'>
+  <div class='card hi'>
+    <h3>Bucket 1 · AML Asset Value</h3>
+    <p class='kv'>Near-term · clinical · risk-adjusted</p>
+    <p>5-axis lead portfolio addressing FLT3-ITD A.M.L. resistance — risk-adjusted N.P.V. of <b>$860M–$1.82B</b> before any platform multiple.</p>
+    <ul>
+      <li>CCT8 + IKZF1 (lenalidomide combo) — fastest path</li>
+      <li>MLYCD (CBM-301940 repurpose)</li>
+      <li>POLR2C via CDK9i (dinaciclib)</li>
+      <li>WDR4 + OTS167 (Alachkar lab integration)</li>
+      <li>GABARAPL1 + NBR1 (autophagy axis)</li>
+    </ul>
+  </div>
+  <div class='card hi'>
+    <h3>Bucket 2 · Platform Compound</h3>
+    <p class='kv'>Long-term · 60+ indications · platform multiple</p>
+    <p>BiRAGAS is production-ready across <b>60+ disease contexts</b>. The same Tier A/B/C/D framework that drove A.M.L. applies to oncology, immunology, infectious disease, rare disease.</p>
+    <ul>
+      <li>Y5 ARR target: $200M · 73% GM · 24% EBITDA</li>
+      <li>Platform multiple: 10×–30× revenue (AI/HCLS comps)</li>
+      <li>Multiple non-AML indications in active validation</li>
+      <li>11-PI external validation portfolio across 11 institutions</li>
+    </ul>
+  </div>
+</div>
+<div class='callout'><b>Investor capture:</b> exposure to both a near-term clinical asset thesis AND a long-term platform compounder in a single $20M check.</div>
+
+      </div>
+      <div class='slide-foot'>
+        <span class='page'>03 / 32</span>
+        <span class='ttl'>Two-Bucket Investment Thesis</span>
+      </div>
+    </section>
+    
+    <section class='slide' data-idx='4' aria-label='Why AML Is the Right Wedge'>
+      <div class='slide-inner'>
+        
+<h1>Three reasons A.M.L. anchors the financial story</h1>
+<div class='grid three'>
+  <div class='card'>
+    <h3>1. Highest unmet need</h3>
+    <p>Post-FLT3i + post-venetoclax R/R A.M.L. — median OS <b>5.7 months</b> · comparable to advanced pancreatic cancer.</p>
+    <p>Current SOC achieves 27% CR/CRi (Short JCO 2024). 73% of patients have no approved option.</p>
+  </div>
+  <div class='card'>
+    <h3>2. Defensible novelty</h3>
+    <p><b>12 of 14</b> newly-surfaced targets carry zero PubMed presence in the proposed A.M.L. context.</p>
+    <p>Tier A/B/C/D framework maps to 4 distinct populations × 4 funder narratives.</p>
+    <p>Orthogonal to all 4 published FLT3-resistance escape routes.</p>
+  </div>
+  <div class='card'>
+    <h3>3. Clinical translatability today</h3>
+    <p>CCT8 + IKZF1 synergy <b>3.237</b> (highest in dataset) translatable via FDA-approved <b>lenalidomide</b>.</p>
+    <p>Combination IND amendment path · Phase I in 18–24 months from Series A close.</p>
+  </div>
+</div>
+
+      </div>
+      <div class='slide-foot'>
+        <span class='page'>04 / 32</span>
+        <span class='ttl'>Why AML Is the Right Wedge</span>
+      </div>
+    </section>
+    
+    <section class='slide' data-idx='5' aria-label='BiRAGAS · 4-Tier Evidence Hierarchy'>
+      <div class='slide-inner'>
+        
+<h1>How BiRAGAS achieves causal vs correlative differentiation</h1>
+<table class='tbl'>
+  <thead><tr><th>Tier</th><th>Evidence type</th><th>Methods</th><th>Weight</th></tr></thead>
+  <tbody>
+    <tr><td class='tA'>1</td><td>Observational</td><td>DEG · pathway enrichment · association statistics</td><td>5%</td></tr>
+    <tr><td class='tB'>2</td><td>Temporal</td><td>Granger causality · time-series lag ordering</td><td>20%</td></tr>
+    <tr><td class='tC'>3</td><td>Genetic</td><td>5-method Mendelian Randomization · IVW · MR-Egger · Weighted Median · Weighted Mode · Bayesian colocalization</td><td>30%</td></tr>
+    <tr><td class='tD'>4</td><td>Interventional</td><td>Pearl do-calculus · in-silico CRISPR · DepMap perturbation</td><td>25%</td></tr>
+    <tr><td>—</td><td>Network</td><td>Pathway / PPI mechanistic context</td><td>15%</td></tr>
+    <tr><td>—</td><td>Immuno-context</td><td>Cell-type weighting · domain-specific</td><td>5%</td></tr>
+  </tbody>
+</table>
+<div class='callout'>A claim earns 'convergent causal evidence' only after surviving all four tiers. Genetic + Perturbation = 55% of weight; Expression alone is explicitly down-weighted to 5%.</div>
+
+      </div>
+      <div class='slide-foot'>
+        <span class='page'>05 / 32</span>
+        <span class='ttl'>BiRAGAS · 4-Tier Evidence Hierarchy</span>
+      </div>
+    </section>
+    
+    <section class='slide' data-idx='6' aria-label='WDR4 · Highest-Scoring Single Target'>
+      <div class='slide-inner'>
+        
+<h1>WDR4 — score 0.916 · highest in the entire BiRAGAS study</h1>
+<div class='grid stat'>
+  <div class='stat-tile'><div class='num'>0.916</div><div class='lbl'>Primary score (rank #1)</div></div>
+  <div class='stat-tile'><div class='num'>−0.250</div><div class='lbl'>Disease effect</div></div>
+  <div class='stat-tile'><div class='num'>NE</div><div class='lbl'>NON_ESSENTIAL DepMap</div></div>
+  <div class='stat-tile'><div class='num'>MR✓</div><div class='lbl'>MR-immune</div></div>
+</div>
+<div class='grid two'>
+  <div class='card'>
+    <h3>Score 0.916 decomposition</h3>
+    <ul>
+      <li>35% from disease effect (−0.250 beneficial)</li>
+      <li>20% from causal importance</li>
+      <li>25% from low resistance escape (bypass 0.00)</li>
+      <li>20% from low compensation risk</li>
+    </ul>
+  </div>
+  <div class='card'>
+    <h3>Translation pathway</h3>
+    <p>Mechanism: tRNA m7G46 modification → codon-biased elongation block.</p>
+    <p>Combination: <b>OTS167 + WDR4-AID2-degron</b> in MV4-11 + MOLM-13 — Alachkar lab integration.</p>
+    <p>Direct extension of OTS167 published synergy with FLT3i (Alachkar 2021 Blood Cancer J).</p>
+  </div>
+</div>
+
+      </div>
+      <div class='slide-foot'>
+        <span class='page'>06 / 32</span>
+        <span class='ttl'>WDR4 · Highest-Scoring Single Target</span>
+      </div>
+    </section>
+    
+    <section class='slide' data-idx='7' aria-label='CCT8 + IKZF1 · Highest Synergy in Dataset'>
+      <div class='slide-inner'>
+        
+<h1>Synergy 3.237 · clinically translatable today</h1>
+<div class='grid two'>
+  <div class='card hi'>
+    <h3>Two non-redundant pathways onto IKAROS</h3>
+    <ul>
+      <li>CCT/TRiC chaperonin folds nascent IKAROS</li>
+      <li>Lenalidomide-class IMiDs degrade IKAROS via CRBN/cereblon</li>
+      <li>Combined → near-complete IKAROS depletion</li>
+    </ul>
+  </div>
+  <div class='card hi'>
+    <h3>Why this wins on cost + speed</h3>
+    <ul>
+      <li>Lenalidomide is <b>FDA-approved</b> (MDS · multiple myeloma · A.M.L. maintenance)</li>
+      <li>CCT8 siRNA is wet-lab grade today</li>
+      <li>Phase I combination feasible <b>18–24 months</b></li>
+      <li>IND amendment vs new IND = fastest path</li>
+    </ul>
+  </div>
+</div>
+<div class='callout'><b>Lowest-cost, highest-leverage experiment to commission first.</b> Risk-adjusted NPV $280M–$560M.</div>
+
+      </div>
+      <div class='slide-foot'>
+        <span class='page'>07 / 32</span>
+        <span class='ttl'>CCT8 + IKZF1 · Highest Synergy in Dataset</span>
+      </div>
+    </section>
+    
+    <section class='slide' data-idx='8' aria-label='LINC00494 · Largest Single Effect · Highest Novelty'>
+      <div class='slide-inner'>
+        
+<h1>LINC00494 · effect −1.655 · uncharacterised lncRNA</h1>
+<div class='grid two'>
+  <div class='card hi'>
+    <h3>The data</h3>
+    <ul>
+      <li>Secondary Phase 4A · rank 4 · score 0.6385</li>
+      <li>Largest population disease effect <b>−1.6547</b></li>
+      <li>Phase 4B · rank 43 · responder 0.9783 · robustness 0.185</li>
+      <li>NOT_SCREENED in CRISPR · zero PubMed in cancer</li>
+    </ul>
+  </div>
+  <div class='card warn'>
+    <h3>Mandatory pre-commitment gate</h3>
+    <ol>
+      <li>RT-qPCR in 3 resistant lines vs parental</li>
+      <li>Detectable in ≥2 of 3 R-lines → <span class='good'>PROCEED</span></li>
+      <li>Undetectable → <span class='bad'>EXIT (~$5K · 4 weeks)</span></li>
+      <li>Equally expressed → drop from C3 priority</li>
+    </ol>
+  </div>
+</div>
+<div class='callout'>The cheapest possible kill-switch on the highest-novelty / highest-risk single finding in the v2 dataset.</div>
+
+      </div>
+      <div class='slide-foot'>
+        <span class='page'>08 / 32</span>
+        <span class='ttl'>LINC00494 · Largest Single Effect · Highest Novelty</span>
+      </div>
+    </section>
+    
+    <section class='slide' data-idx='9' aria-label='US A.M.L. Mortality Landscape'>
+      <div class='slide-inner'>
+        
+<h1>The single-indication market sizing</h1>
+<table class='tbl'>
+  <thead><tr><th>Population segment</th><th>Annual count</th><th>Median OS</th></tr></thead>
+  <tbody>
+    <tr><td>Total adult A.M.L. new cases</td><td>~20,000</td><td>—</td></tr>
+    <tr><td>Total adult A.M.L. deaths/yr</td><td>~11,000</td><td>5-yr OS ~31%</td></tr>
+    <tr><td>FLT3-ITD A.M.L. new cases</td><td>~5,000</td><td>—</td></tr>
+    <tr><td>New R/R FLT3-mut/yr (post-FLT3i)</td><td>3,000–4,000</td><td>7.1 mo</td></tr>
+    <tr><td><b>Post-FLT3i + post-ven R/R</b></td><td>subset of above</td><td><b>5.7 mo</b></td></tr>
+    <tr><td>GBD 2040 global projection</td><td>+41.6% cases</td><td>+27.2% deaths</td></tr>
+  </tbody>
+</table>
+<p class='note'>Sources: ACS · Doddi 2024 (10.21873/anticanres.17028) · Cortes 2024 (10.1186/s13045-024-01617-7) · Molica 2025 (10.1002/ajh.70142) · Han 2025 (10.1186/s12938-025-01403-7).</p>
+
+        <div class='chart' id='chart-9'></div>
+      </div>
+      <div class='slide-foot'>
+        <span class='page'>09 / 32</span>
+        <span class='ttl'>US A.M.L. Mortality Landscape</span>
+      </div>
+    </section>
+    
+    <section class='slide' data-idx='10' aria-label='FLT3 Prevalence — The Addressable Wedge'>
+      <div class='slide-inner'>
+        
+<h1>FLT3 prevalence in newly-diagnosed A.M.L.</h1>
+<table class='tbl'>
+  <thead><tr><th>FLT3 subtype</th><th>Prevalence</th><th>US cases / yr</th></tr></thead>
+  <tbody>
+    <tr><td>Any FLT3 mutation</td><td>~30%</td><td>~6,000</td></tr>
+    <tr><td><b>FLT3-ITD specifically</b></td><td><b>~25%</b></td><td><b>~5,000</b></td></tr>
+    <tr><td>FLT3-TKD only</td><td>~5%</td><td>~1,000</td></tr>
+  </tbody>
+</table>
+<p class='note'>FLT3-ITD is the dominant clinical sub-type and the BiRAGAS Primary context anchor (n=107 FLT3+ vs n=343 FLT3−). Source: Cortes 2024 · DOI 10.1186/s13045-024-01617-7.</p>
+
+        <div class='chart' id='chart-10'></div>
+      </div>
+      <div class='slide-foot'>
+        <span class='page'>10 / 32</span>
+        <span class='ttl'>FLT3 Prevalence — The Addressable Wedge</span>
+      </div>
+    </section>
+    
+    <section class='slide' data-idx='11' aria-label='FLT3 Resistance Mechanisms'>
+      <div class='slide-inner'>
+        
+<h1>Why current FLT3 inhibitors fail</h1>
+<table class='tbl'>
+  <thead><tr><th>Mechanism</th><th>Frequency</th><th>Why FLT3i fails</th></tr></thead>
+  <tbody>
+    <tr><td><b>Ras/MAPK pathway mutations</b></td><td>Most common</td><td>Signaling re-routed downstream of FLT3 — kinase inhibition irrelevant</td></tr>
+    <tr><td><b>FLT3 F691L gatekeeper</b></td><td>2nd most common</td><td>Drug-binding loss · gilteritinib/quizartinib no longer fit active site</td></tr>
+    <tr><td>Multiple Ras/MAPK co-acquired</td><td>Subset</td><td>Pathway reactivation requires multiple hits — overcomes any single FLT3i</td></tr>
+    <tr><td>TP53-aneuploidy resistance class</td><td>Specific subgroup</td><td>Genome-instability driven · only no-benefit subgroup</td></tr>
+    <tr><td>DNMT3A/NPM1 co-mutated</td><td>Largest co-mutation cluster</td><td>BEST outcome — favorable response to gilteritinib</td></tr>
+  </tbody>
+</table>
+<p class='note'>Source: Smith 2022 ADMIRAL · Blood Adv · DOI 10.1182/bloodadvances.2021006489. ALL BiRAGAS Tier A/B/C/D targets bypass these mechanisms.</p>
+
+        <div class='chart' id='chart-11'></div>
+      </div>
+      <div class='slide-foot'>
+        <span class='page'>11 / 32</span>
+        <span class='ttl'>FLT3 Resistance Mechanisms</span>
+      </div>
+    </section>
+    
+    <section class='slide' data-idx='12' aria-label='FLT3-Resistance Mortality · Calculation Chain'>
+      <div class='slide-inner'>
+        
+<h1>Step-by-step from 20,000 cases to 3–4k FLT3-resistance deaths/yr</h1>
+<table class='tbl small'>
+  <thead><tr><th>Step</th><th>Value</th><th>Source</th></tr></thead>
+  <tbody>
+    <tr><td>US new adult A.M.L. cases per year</td><td>~20,000</td><td>ACS standard</td></tr>
+    <tr><td>FLT3-mutated fraction (any)</td><td>~30% → ~6,000/yr</td><td>Cortes 2024</td></tr>
+    <tr><td>FLT3-ITD specifically</td><td>~25% → ~5,000/yr</td><td>Cortes 2024</td></tr>
+    <tr><td>Fraction progressing on FLT3i</td><td>~60–80%</td><td>Smith ADMIRAL 2022</td></tr>
+    <tr><td>Annual NEW R/R FLT3-mut patients</td><td>~3,000–4,000/yr</td><td>Calculated</td></tr>
+    <tr><td>Plus prevalent relapsed pool</td><td>+~3,000–5,000</td><td>Cumulative</td></tr>
+    <tr><td>Median OS in 3rd-line+ R/R FLT3-mut</td><td>7.1 months</td><td>Molica 2025</td></tr>
+    <tr><td>Median OS post-ven + post-FLT3i</td><td><b>5.7 months</b></td><td>Molica 2025</td></tr>
+    <tr><td><b>ESTIMATED ANNUAL US FLT3-RESISTANCE DEATHS</b></td><td><b>~3,000–4,000/yr</b></td><td>Calculated</td></tr>
+    <tr><td>Share of all adult A.M.L. deaths</td><td><b>30–35%</b></td><td>Of ~11,000 total/yr</td></tr>
+  </tbody>
+</table>
+
+        <div class='chart' id='chart-12'></div>
+      </div>
+      <div class='slide-foot'>
+        <span class='page'>12 / 32</span>
+        <span class='ttl'>FLT3-Resistance Mortality · Calculation Chain</span>
+      </div>
+    </section>
+    
+    <section class='slide' data-idx='13' aria-label='5.7 mo = Advanced Pancreatic Cancer Territory'>
+      <div class='slide-inner'>
+        
+<h1>Median OS reference points · regulatory anchor</h1>
+<table class='tbl'>
+  <thead><tr><th>Disease state</th><th>Median OS</th><th>Comparable</th></tr></thead>
+  <tbody>
+    <tr><td>Frontline FLT3-mut A.M.L. (Aza+Ven+Gilt)</td><td>NR @ 19.3 mo · 18-mo OS 72%</td><td class='good'>Excellent — modern frontline</td></tr>
+    <tr><td>HSCT-bridged R/R</td><td>21.5 mo</td><td class='good'>Best available</td></tr>
+    <tr><td>3rd-line+ gilteritinib R/R</td><td>7.1 mo</td><td class='warn'>Comparable to glioblastoma</td></tr>
+    <tr><td><b>Post-ven + post-FLT3i R/R</b></td><td><b>5.7 mo</b></td><td class='bad'><b>Comparable to advanced pancreatic cancer</b></td></tr>
+  </tbody>
+</table>
+<div class='callout'><b>Strategic anchor:</b> 5.7-mo median OS is the strongest possible regulatory rationale for Breakthrough Therapy Designation pathway.</div>
+
+        <div class='chart' id='chart-13'></div>
+      </div>
+      <div class='slide-foot'>
+        <span class='page'>13 / 32</span>
+        <span class='ttl'>5.7 mo = Advanced Pancreatic Cancer Territory</span>
+      </div>
+    </section>
+    
+    <section class='slide' data-idx='14' aria-label='Tier A/B/C/D × Clinical Population × Asset Value'>
+      <div class='slide-inner'>
+        
+<h1>Four tiers · four populations · four asset narratives</h1>
+<table class='tbl'>
+  <thead><tr><th>Tier</th><th>Population</th><th>Lead targets</th><th>Peak-sales est.</th></tr></thead>
+  <tbody>
+    <tr><td class='tA'><b>A</b></td><td>All adult A.M.L. (~20k/yr)</td><td>RUVBL2 · MRPS16 · CCT8 · GABARAPL1</td><td>$0.8B–$1.5B</td></tr>
+    <tr><td class='tB'><b>B</b></td><td>All FLT3-ITD (~5k/yr)</td><td>MLYCD · GANAB · MAST2 · IKZF1</td><td>$0.4B–$0.9B</td></tr>
+    <tr><td class='tC'><b>C</b></td><td>Newly-dx FLT3-ITD prevention (~5k/yr)</td><td><b>WDR4 (0.916)</b> · CMKLR1 · ZCCHC4 · HEMK1</td><td>$0.3B–$0.6B</td></tr>
+    <tr><td class='tD'><b>D</b></td><td>R/R post-FLT3i+ven (~3-4k/yr · OS 5.7 mo)</td><td>POLR2C · DPAGT1 · LINC00494 · RRM2 · SH3BP2</td><td>$0.4B–$0.8B</td></tr>
+    <tr><td>Stack</td><td>Cross-tier (any 2 lead axes)</td><td>Combined portfolio peak</td><td><b>$1.2B–$2.5B</b></td></tr>
+  </tbody>
+</table>
+
+      </div>
+      <div class='slide-foot'>
+        <span class='page'>14 / 32</span>
+        <span class='ttl'>Tier A/B/C/D × Clinical Population × Asset Value</span>
+      </div>
+    </section>
+    
+    <section class='slide' data-idx='15' aria-label='Tier A · Pan-AML Drivers'>
+      <div class='slide-inner'>
+        
+<h1>Tier A · strong in C1+C2+C3 · broad applicability</h1>
+<table class='tbl small'>
+  <thead><tr><th>Gene</th><th>Score (C1/C2/C3)</th><th>Mechanism Bypassed</th><th>Translation</th></tr></thead>
+  <tbody>
+    <tr><td>RUVBL2</td><td>0.765/0.772/0.709</td><td>F691L · Ras/MAPK · BCL2 (chromatin)</td><td>CB-6644 chemistry · 36–48mo IND</td></tr>
+    <tr><td>MRPS16</td><td>0.690/0.721/0.567</td><td>F691L · Ras/MAPK · BCL2 (mitoribosome)</td><td>tedizolid-class · 36mo</td></tr>
+    <tr><td>CCT8</td><td>0.694/0.392/0.512</td><td>F691L · Ras/MAPK · BCL2 (proteostasis)</td><td>siRNA + lenalidomide · NOW</td></tr>
+    <tr><td>GABARAPL1</td><td>0.328/0.632/0.407</td><td>F691L · Ras/MAPK · BCL2 (autophagy)</td><td>NE · LC3 probes · 36mo</td></tr>
+    <tr><td>DAXX</td><td>0.485/0.488/0.416</td><td>F691L · Ras/MAPK · BCL2 (chromatin)</td><td>NE · 11 PDB · 48mo</td></tr>
+  </tbody>
+</table>
+
+      </div>
+      <div class='slide-foot'>
+        <span class='page'>15 / 32</span>
+        <span class='ttl'>Tier A · Pan-AML Drivers</span>
+      </div>
+    </section>
+    
+    <section class='slide' data-idx='16' aria-label='Tier B · FLT3-ITD-Stage Agnostic'>
+      <div class='slide-inner'>
+        
+<h1>Tier B · strong C2+C3 · stage-agnostic FLT3 axis</h1>
+<table class='tbl'>
+  <thead><tr><th>Gene</th><th>C2/C3 score</th><th>Lead translation</th><th>Timeline</th></tr></thead>
+  <tbody>
+    <tr><td><b>MLYCD</b></td><td>0.676 / 0.448</td><td>CHEMBL4698 · CBM-301940 · prior cardiovascular dosing</td><td><b>★ FASTEST 24–30mo</b></td></tr>
+    <tr><td>GANAB</td><td>0.558 / —</td><td>Castanospermine + selective chemistry</td><td>36mo</td></tr>
+    <tr><td>MAST2</td><td>0.514 / —</td><td>Kinase chemistry feasible</td><td>36–48mo</td></tr>
+    <tr><td>IKZF1</td><td>0.400 / 0.390</td><td><b>LENALIDOMIDE FDA-APPROVED</b></td><td><b>★ 12–18mo combo</b></td></tr>
+    <tr><td>HEMK1</td><td>0.641 / weak C3</td><td>Methyltransferase chemistry early (Tier C)</td><td>48–60mo</td></tr>
+  </tbody>
+</table>
+<p class='note'>MLYCD via CBM-301940 = repurposing pathway (prior cardiovascular human dosing). IKZF1 via lenalidomide = combination IND amendment path. Two fastest clinical bridges in the BiRAGAS A.M.L. portfolio.</p>
+
+      </div>
+      <div class='slide-foot'>
+        <span class='page'>16 / 32</span>
+        <span class='ttl'>Tier B · FLT3-ITD-Stage Agnostic</span>
+      </div>
+    </section>
+    
+    <section class='slide' data-idx='17' aria-label='Tier C · Pre-Resistance Sensitisers'>
+      <div class='slide-inner'>
+        
+<h1>Tier C · strong C2 only · resistance prevention</h1>
+<table class='tbl'>
+  <thead><tr><th>Gene</th><th>C2 score</th><th>Strategic hypothesis</th></tr></thead>
+  <tbody>
+    <tr><td><b>WDR4</b></td><td><b>0.916</b> · NE · MR-immune</td><td>Activate in pre-resistance to DELAY gilteritinib resistance acquisition · highest score in study</td></tr>
+    <tr><td>CMKLR1</td><td>0.539 · NE · GPCR</td><td>FLT3-dependency switch · biomarker + therapy</td></tr>
+    <tr><td>ZCCHC4</td><td>0.640 · top direct disease driver (conf 0.853)</td><td>rRNA m6A · FLT3-ITD specific</td></tr>
+    <tr><td>HEMK1</td><td>0.641</td><td>Translation termination · pre-resistance only (sign-flip C3)</td></tr>
+  </tbody>
+</table>
+<div class='callout'>Tier C strategy is <b>prevention</b> — could reduce 3,000–4,000 future FLT3-resistance deaths per year by intervening before resistance emerges.</div>
+
+      </div>
+      <div class='slide-foot'>
+        <span class='page'>17 / 32</span>
+        <span class='ttl'>Tier C · Pre-Resistance Sensitisers</span>
+      </div>
+    </section>
+    
+    <section class='slide' data-idx='18' aria-label='Tier D · Acquired Resistance Salvage'>
+      <div class='slide-inner'>
+        
+<h1>Tier D · strong C3 only · highest unmet need</h1>
+<table class='tbl small'>
+  <thead><tr><th>Gene</th><th>C3 score / effect</th><th>Lead translation</th></tr></thead>
+  <tbody>
+    <tr><td><b>POLR2C</b></td><td>0.747 / −1.384 (Rank #1)</td><td>CDK9i (dinaciclib) proxy · 12–24mo Phase I</td></tr>
+    <tr><td>DPAGT1</td><td>0.713 / −0.931 (Rank #2)</td><td>Tunicamycin + selective chemistry · 48mo</td></tr>
+    <tr><td><b>LINC00494</b></td><td>0.638 / <b>−1.655</b> · LARGEST C3 effect</td><td>Conditional · expression confirmation</td></tr>
+    <tr><td>RRM2</td><td>0.621 (Rank #5)</td><td>POLR2C+RRM2 (−2.191 additive) · 12–24mo</td></tr>
+    <tr><td>SH3BP2</td><td>0.476 (Rank #8) · NE</td><td>siRNA + downstream kinase · 24–36mo</td></tr>
+    <tr><td>GINS1</td><td>0.440 · bypass 1.0</td><td>Combination only</td></tr>
+  </tbody>
+</table>
+<div class='callout'>Patient population: post-FLT3i + post-venetoclax R/R · ~3–4k/yr · median OS 5.7 mo · BTD-eligible.</div>
+
+      </div>
+      <div class='slide-foot'>
+        <span class='page'>18 / 32</span>
+        <span class='ttl'>Tier D · Acquired Resistance Salvage</span>
+      </div>
+    </section>
+    
+    <section class='slide' data-idx='19' aria-label='Resistance Bypass Map · Why BiRAGAS Works Where SOC Fails'>
+      <div class='slide-inner'>
+        
+<h1>Mechanism × BiRAGAS target orthogonality</h1>
+<p class='lead'>All Tier A/B/C/D targets bypass the four published FLT3-resistance escape routes. Bone-marrow niche is the only mechanism BiRAGAS does not directly address (limitation of bulk transcriptomic D.A.G.).</p>
+
+        <div class='chart' id='chart-19'></div>
+      </div>
+      <div class='slide-foot'>
+        <span class='page'>19 / 32</span>
+        <span class='ttl'>Resistance Bypass Map · Why BiRAGAS Works Where SOC Fails</span>
+      </div>
+    </section>
+    
+    <section class='slide' data-idx='20' aria-label='Per-Target Risk-Adjusted NPV · 5-Axis Portfolio'>
+      <div class='slide-inner'>
+        
+<h1>Asset-stage value before any platform multiple</h1>
+<p class='lead'>Probabilistic N.P.V. at 12% discount rate · stage-gate PoS applied per axis.</p>
+<div class='callout'><b>AML portfolio total:</b> $860M – $1.82B (bear–bull) · base case <b>$1.34B</b>. This is greater than the $20M Series A by 43–91× before any platform multiple.</div>
+
+        <div class='chart' id='chart-20'></div>
+      </div>
+      <div class='slide-foot'>
+        <span class='page'>20 / 32</span>
+        <span class='ttl'>Per-Target Risk-Adjusted NPV · 5-Axis Portfolio</span>
+      </div>
+    </section>
+    
+    <section class='slide' data-idx='21' aria-label='Stage-Gate Probability of Success · Industry × BiRAGAS Premium'>
+      <div class='slide-inner'>
+        
+<h1>Compound PoS by stage</h1>
+<table class='tbl'>
+  <thead><tr><th>Starting stage</th><th>Cumul. PoS</th><th>Industry baseline</th></tr></thead>
+  <tbody>
+    <tr><td>Discovery</td><td>6.5%</td><td>~5%</td></tr>
+    <tr><td>Pre-clinical lead validated</td><td>16%</td><td>~10%</td></tr>
+    <tr><td>Phase I initiating (IND amendment)</td><td>23%</td><td>~14%</td></tr>
+    <tr><td>Phase I completed</td><td>28%</td><td>~20%</td></tr>
+    <tr><td>Phase II initiating</td><td>26%</td><td>~18%</td></tr>
+    <tr><td>Phase II completed (CR/CRi ≥ 25%)</td><td><b>59%</b></td><td>~35%</td></tr>
+    <tr><td>Phase III completed</td><td>90%</td><td>~60%</td></tr>
+  </tbody>
+</table>
+<p class='note'>BiRAGAS premium reflects Nelson 2015 ~2× advantage for genetically supported targets. Tier 3 evidence (M.R.) is built into target selection.</p>
+
+        <div class='chart' id='chart-21'></div>
+      </div>
+      <div class='slide-foot'>
+        <span class='page'>21 / 32</span>
+        <span class='ttl'>Stage-Gate Probability of Success · Industry × BiRAGAS Premium</span>
+      </div>
+    </section>
+    
+    <section class='slide' data-idx='22' aria-label='Platform Comparables · AI-Bio Multiples'>
+      <div class='slide-inner'>
+        
+<h1>Why BiRAGAS commands the higher end of the band</h1>
+<table class='tbl small'>
+  <thead><tr><th>Comparable</th><th>Type</th><th>Valuation</th><th>Revenue</th><th>EV/Revenue</th></tr></thead>
+  <tbody>
+    <tr><td>Recursion (RXRX)</td><td>IPO · NASDAQ</td><td>~$8.0B</td><td>~$60M</td><td>~133×</td></tr>
+    <tr><td>Tempus Labs</td><td>IPO · NASDAQ 2024</td><td>~$8.0B</td><td>~$700M</td><td>~11×</td></tr>
+    <tr><td>Schrödinger (SDGR)</td><td>IPO · NASDAQ</td><td>~$3.0B</td><td>~$200M</td><td>~15×</td></tr>
+    <tr><td>Insitro</td><td>Late-stage private</td><td>~$2.5B</td><td>n/d</td><td>Asset-stage</td></tr>
+    <tr><td>Foundation Medicine (Roche)</td><td>Acquired 2018</td><td>$5.3B</td><td>~$200M</td><td>~26×</td></tr>
+    <tr><td>Flatiron Health (Roche)</td><td>Acquired 2018</td><td>$1.9B</td><td>~$140M</td><td>~14×</td></tr>
+    <tr><td>BenevolentAI</td><td>SPAC delisted ⚠</td><td>n/a</td><td>n/a</td><td>Cautionary</td></tr>
+  </tbody>
+</table>
+
+        <div class='chart' id='chart-22'></div>
+      </div>
+      <div class='slide-foot'>
+        <span class='page'>22 / 32</span>
+        <span class='ttl'>Platform Comparables · AI-Bio Multiples</span>
+      </div>
+    </section>
+    
+    <section class='slide' data-idx='23' aria-label='5-Year Revenue Build · Platform + AML Carve'>
+      <div class='slide-inner'>
+        
+<h1>Five revenue streams · AML is ~10% of total Y5</h1>
+<p class='lead'>Y5 ARR target $200M · 73% gross margin · 24% EBITDA margin.</p>
+<div class='callout'><b>Defensive posture:</b> AML-specific revenue is only ~7.5–10% of Y5 ARR. The platform's revenue engine does not depend on AML clinical success — clinical success is upside, not the central forecast.</div>
+
+        <div class='chart' id='chart-23'></div>
+      </div>
+      <div class='slide-foot'>
+        <span class='page'>23 / 32</span>
+        <span class='ttl'>5-Year Revenue Build · Platform + AML Carve</span>
+      </div>
+    </section>
+    
+    <section class='slide' data-idx='24' aria-label='P&amp;L 5-Year · EBITDA Breakeven Year 4'>
+      <div class='slide-inner'>
+        
+<h1>Path to profitability · 2029 breakeven · 2030 +24% EBITDA margin</h1>
+<table class='tbl small'>
+  <thead><tr><th>Line Item ($K)</th><th>2026</th><th>2027</th><th>2028</th><th>2029</th><th>2030</th></tr></thead>
+  <tbody>
+    <tr><td>Total Revenue</td><td>1,500</td><td>10,000</td><td>30,000</td><td>80,000</td><td><b>200,000</b></td></tr>
+    <tr><td>Gross Profit</td><td>975</td><td>6,500</td><td>20,700</td><td>57,600</td><td>146,000</td></tr>
+    <tr><td>Gross Margin %</td><td>65%</td><td>65%</td><td>69%</td><td>72%</td><td>73%</td></tr>
+    <tr><td>Total OpEx</td><td>(8,500)</td><td>(17,500)</td><td>(30,000)</td><td>(53,500)</td><td>(98,000)</td></tr>
+    <tr><td>EBITDA</td><td>(7,525)</td><td>(11,000)</td><td>(9,300)</td><td><b>4,100</b></td><td><b>48,000</b></td></tr>
+    <tr><td>EBITDA Margin %</td><td>(502%)</td><td>(110%)</td><td>(31%)</td><td><b>5%</b></td><td><b>24%</b></td></tr>
+    <tr><td>End-of-period customers</td><td>5</td><td>20</td><td>50</td><td>100</td><td>200</td></tr>
+    <tr><td>End-of-period headcount</td><td>25</td><td>45</td><td>75</td><td>120</td><td>180</td></tr>
+  </tbody>
+</table>
+
+        <div class='chart' id='chart-24'></div>
+      </div>
+      <div class='slide-foot'>
+        <span class='page'>24 / 32</span>
+        <span class='ttl'>P&amp;L 5-Year · EBITDA Breakeven Year 4</span>
+      </div>
+    </section>
+    
+    <section class='slide' data-idx='25' aria-label='AML Revenue Carve · Within Total'>
+      <div class='slide-inner'>
+        
+<h1>AML-specific revenue trajectory</h1>
+<table class='tbl small'>
+  <thead><tr><th>AML revenue layer ($K)</th><th>2026</th><th>2027</th><th>2028</th><th>2029</th><th>2030</th><th>Cum.</th></tr></thead>
+  <tbody>
+    <tr><td>AML feasibility / per-project</td><td>200</td><td>800</td><td>2,000</td><td>3,500</td><td>5,000</td><td>11,500</td></tr>
+    <tr><td>AML co-dev upfront (amortized)</td><td>0</td><td>0</td><td>1,500</td><td>2,500</td><td>3,000</td><td>7,000</td></tr>
+    <tr><td>AML co-dev milestones</td><td>0</td><td>0</td><td>0</td><td>2,500</td><td>10,000</td><td>12,500</td></tr>
+    <tr><td>AML royalty (pre-launch)</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+    <tr><td><b>TOTAL AML revenue</b></td><td><b>200</b></td><td><b>800</b></td><td><b>3,500</b></td><td><b>8,500</b></td><td><b>18,000</b></td><td><b>31,000</b></td></tr>
+    <tr><td>Share of total revenue</td><td>13%</td><td>8%</td><td>12%</td><td>11%</td><td>9%</td><td>—</td></tr>
+  </tbody>
+</table>
+<p class='note'>Per-project (initial signal) → co-dev upfront (Y3 pharma engagement) → milestones (Y4–Y5 IND, Phase I init) → royalty (Y6+ post-launch). Royalty is the long-tail value driver post-exit.</p>
+
+        <div class='chart' id='chart-25'></div>
+      </div>
+      <div class='slide-foot'>
+        <span class='page'>25 / 32</span>
+        <span class='ttl'>AML Revenue Carve · Within Total</span>
+      </div>
+    </section>
+    
+    <section class='slide' data-idx='26' aria-label='Cash Flow &amp; Runway · 5-Year'>
+      <div class='slide-inner'>
+        
+<h1>Series A funds 24 months · Series B Q1 2028 · self-sustaining Y4</h1>
+<table class='tbl'>
+  <thead><tr><th>Year</th><th>Beginning cash</th><th>Burn / Generation</th><th>External capital</th><th>Ending cash</th></tr></thead>
+  <tbody>
+    <tr><td>2026 (post-close)</td><td>$20.0M</td><td>$(7.5M)</td><td>$0M</td><td>$12.5M</td></tr>
+    <tr><td>2027</td><td>$12.5M</td><td>$(11.0M)</td><td>$0M</td><td>$1.5M</td></tr>
+    <tr><td>2028</td><td>$1.5M</td><td>$(9.3M)</td><td><b>+$40.0M Series B</b></td><td>$32.2M</td></tr>
+    <tr><td>2029</td><td>$32.2M</td><td>+$4.1M</td><td>$0M</td><td>$36.3M</td></tr>
+    <tr><td>2030</td><td>$36.3M</td><td>+$48.0M</td><td>$0M</td><td><b>$84.3M</b></td></tr>
+  </tbody>
+</table>
+<p class='note'>Series B contemplated at $40M / $400–600M pre-money in Q1 2028 if growth tracks plan. If markets unfavorable, conservative burn reaches profitability in Y4 even without Series B.</p>
+
+        <div class='chart' id='chart-26'></div>
+      </div>
+      <div class='slide-foot'>
+        <span class='page'>26 / 32</span>
+        <span class='ttl'>Cash Flow &amp; Runway · 5-Year</span>
+      </div>
+    </section>
+    
+    <section class='slide' data-idx='27' aria-label='Use of $20M Series A · AML Wedge Highlighted'>
+      <div class='slide-inner'>
+        
+<h1>Capital allocation · 22.5% AML-tagged</h1>
+<table class='tbl small'>
+  <thead><tr><th>Category</th><th>Amount</th><th>%</th><th>AML-tagged share</th></tr></thead>
+  <tbody>
+    <tr><td>Engineering & AI Infrastructure</td><td>$3.0M</td><td>15%</td><td>~$0.4M</td></tr>
+    <tr><td>Sales · Marketing · Customer Success</td><td>$5.0M</td><td>25%</td><td>~$0.6M</td></tr>
+    <tr><td>Clinical & Regulatory</td><td>$0.4M</td><td>2%</td><td>~$0.4M</td></tr>
+    <tr><td>External Wet-Lab Validation</td><td>$7.0M</td><td>35%</td><td>~$2.5M</td></tr>
+    <tr><td>Strategic Partnerships & BD</td><td>$2.6M</td><td>13%</td><td>~$0.6M</td></tr>
+    <tr><td>Working Capital & Reserves</td><td>$2.0M</td><td>10%</td><td>—</td></tr>
+    <tr><td><b>TOTAL</b></td><td><b>$20.0M</b></td><td><b>100%</b></td><td><b>~$4.5M (22.5%)</b></td></tr>
+  </tbody>
+</table>
+<div class='callout'>22.5% of capital is directly AML-tagged. The remaining 77.5% builds platform infrastructure that compounds across all 60+ disease contexts — AML is the wedge but not the whole investment.</div>
+
+        <div class='chart' id='chart-27'></div>
+      </div>
+      <div class='slide-foot'>
+        <span class='page'>27 / 32</span>
+        <span class='ttl'>Use of $20M Series A · AML Wedge Highlighted</span>
+      </div>
+    </section>
+    
+    <section class='slide' data-idx='28' aria-label='Cap Table · Pre Seed → Exit Dilution'>
+      <div class='slide-inner'>
+        
+<h1>Series A 17% post-close → 12% post-Series-B → 12% at exit</h1>
+<table class='tbl small'>
+  <thead><tr><th>Holder</th><th>Pre Series A</th><th>Post Series A</th><th>Post Series B</th><th>At Exit (Y5)</th></tr></thead>
+  <tbody>
+    <tr><td>Founders / Common</td><td>75%</td><td>62%</td><td>45%</td><td>45%</td></tr>
+    <tr><td>ESOP (12% post-A top-up)</td><td>10%</td><td>12%</td><td>10%</td><td>10%</td></tr>
+    <tr><td><b>Series A Preferred ($20M @ $100M post)</b></td><td>—</td><td><b>17%</b></td><td><b>13%</b></td><td><b>12%</b></td></tr>
+    <tr><td>Series B Preferred ($40M @ $540M post)</td><td>—</td><td>—</td><td>20%</td><td>18%</td></tr>
+    <tr><td>Series C (optional)</td><td>—</td><td>—</td><td>—</td><td>5%</td></tr>
+    <tr><td>Available pool</td><td>15%</td><td>9%</td><td>12%</td><td>10%</td></tr>
+    <tr><td><b>TOTAL</b></td><td><b>100%</b></td><td><b>100%</b></td><td><b>100%</b></td><td><b>100%</b></td></tr>
+  </tbody>
+</table>
+
+        <div class='chart' id='chart-28'></div>
+      </div>
+      <div class='slide-foot'>
+        <span class='page'>28 / 32</span>
+        <span class='ttl'>Cap Table · Pre Seed → Exit Dilution</span>
+      </div>
+    </section>
+    
+    <section class='slide' data-idx='29' aria-label='Exit Scenarios · Year × Value × Multiple'>
+      <div class='slide-inner'>
+        
+<h1>Four scenarios · Series A $20M @ $100M pre-money</h1>
+<table class='tbl'>
+  <thead><tr><th>Scenario</th><th>Year</th><th>Exit value</th><th>Series A net</th><th>Multiple</th><th>IRR</th></tr></thead>
+  <tbody>
+    <tr><td>Downside (50% of plan)</td><td>Y6 (2032)</td><td>$1.0B</td><td>$170M</td><td>8.5×</td><td>53%</td></tr>
+    <tr><td><b>Base (plan)</b></td><td>Y5 (2031)</td><td><b>$3.0B</b></td><td>$510M</td><td><b>25.5×</b></td><td><b>92%</b></td></tr>
+    <tr><td>Upside (150% of plan)</td><td>Y5 (2031)</td><td>$6.0B</td><td>$1,020M</td><td>51.0×</td><td>120%</td></tr>
+    <tr><td>Strategic acquisition</td><td>Y4 (2030)</td><td>$1.5B</td><td>$255M</td><td>12.8×</td><td>89%</td></tr>
+  </tbody>
+</table>
+
+        <div class='chart' id='chart-29'></div>
+      </div>
+      <div class='slide-foot'>
+        <span class='page'>29 / 32</span>
+        <span class='ttl'>Exit Scenarios · Year × Value × Multiple</span>
+      </div>
+    </section>
+    
+    <section class='slide' data-idx='30' aria-label='Strategic Acquirer Universe · Eight Categories'>
+      <div class='slide-inner'>
+        
+<h1>~45% probability strategic acquisition pathway</h1>
+
+        <div class='chart' id='chart-30'></div>
+      </div>
+      <div class='slide-foot'>
+        <span class='page'>30 / 32</span>
+        <span class='ttl'>Strategic Acquirer Universe · Eight Categories</span>
+      </div>
+    </section>
+    
+    <section class='slide' data-idx='31' aria-label='Two-Way Sensitivity · Revenue × Multiple'>
+      <div class='slide-inner'>
+        
+<h1>Implied Y5 EV across revenue and multiple ranges</h1>
+<p class='lead'>Reverse-DCF style sensitivity. Bear case $1.0B–$1.6B · Base case $3.0B · Bull case $6.0B+.</p>
+
+        <div class='chart' id='chart-31'></div>
+      </div>
+      <div class='slide-foot'>
+        <span class='page'>31 / 32</span>
+        <span class='ttl'>Two-Way Sensitivity · Revenue × Multiple</span>
+      </div>
+    </section>
+    
+    <section class='slide' data-idx='32' aria-label='The Ask · The Decision'>
+      <div class='slide-inner'>
+        
+<div class='hero'>
+  <h1>The Decision</h1>
+  <h2>$20M Series A · $100M post-money · 17% Series A ownership</h2>
+  <div class='grid four'>
+    <div class='card hi'><h3>$0.86B–$1.82B</h3><p>AML asset NPV (risk-adjusted) before platform multiple</p></div>
+    <div class='card hi'><h3>$3.0B</h3><p>Platform exit base case · Y5 · 25.5× multiple · 92% IRR</p></div>
+    <div class='card hi'><h3>$6.0B</h3><p>Upside · Y5 · 51× multiple · 120% IRR</p></div>
+    <div class='card hi'><h3>$1.0B</h3><p>Downside floor · Y6 · 8.5× multiple · 53% IRR</p></div>
+  </div>
+  <p class='subtitle'>Two-bucket investment thesis · AML asset value + platform compound · single $20M check.</p>
+  <div class='meta'>
+    <div><span class='lbl'>Issuer</span><span class='val'>Ayass Bioscience LLC · Frisco, TX</span></div>
+    <div><span class='lbl'>Lead investor</span><span class='val'>$5–10M minimum · strategic AI/HCLS-focused VC</span></div>
+    <div><span class='lbl'>Closing target</span><span class='val'>Q3 2026</span></div>
+  </div>
+</div>
+
+      </div>
+      <div class='slide-foot'>
+        <span class='page'>32 / 32</span>
+        <span class='ttl'>The Ask · The Decision</span>
+      </div>
+    </section>
+    
+  </main>
+  <nav class='nav'>
+    <button id='prevBtn'>← Prev</button>
+    <button id='playBtn' class='play-btn'>▶ Play</button>
+    <button id='nextBtn'>Next →</button>
+    <span class='progress' id='progress'>1 / 32</span>
+    <button id='autoBtn'>↻ Auto</button>
+  </nav>
+  <audio id='audio' preload='auto'></audio>
+
+  <script>
+    const AUDIO_FILES = [
+      "audio/slide_01.mp3",
+      "audio/slide_02.mp3",
+      "audio/slide_03.mp3",
+      "audio/slide_04.mp3",
+      "audio/slide_05.mp3",
+      "audio/slide_06.mp3",
+      "audio/slide_07.mp3",
+      "audio/slide_08.mp3",
+      "audio/slide_09.mp3",
+      "audio/slide_10.mp3",
+      "audio/slide_11.mp3",
+      "audio/slide_12.mp3",
+      "audio/slide_13.mp3",
+      "audio/slide_14.mp3",
+      "audio/slide_15.mp3",
+      "audio/slide_16.mp3",
+      "audio/slide_17.mp3",
+      "audio/slide_18.mp3",
+      "audio/slide_19.mp3",
+      "audio/slide_20.mp3",
+      "audio/slide_21.mp3",
+      "audio/slide_22.mp3",
+      "audio/slide_23.mp3",
+      "audio/slide_24.mp3",
+      "audio/slide_25.mp3",
+      "audio/slide_26.mp3",
+      "audio/slide_27.mp3",
+      "audio/slide_28.mp3",
+      "audio/slide_29.mp3",
+      "audio/slide_30.mp3",
+      "audio/slide_31.mp3",
+      "audio/slide_32.mp3"
+    ];
+    const TOTAL = AUDIO_FILES.length;
+    const CHARTS = {"9": {"type": "bar_mortality", "title": "US Adult A.M.L. Mortality Funnel", "data": {"groups": ["Total cases", "Total deaths", "FLT3-mut", "FLT3-ITD", "R/R FLT3-mut", "Post-FLT3i+ven"], "values": [20000, 11000, 6000, 5000, 3500, 3000]}}, "10": {"type": "donut_flt3", "title": "FLT3 Mutation Prevalence (newly-dx)", "data": {"labels": ["FLT3-ITD (~25%)", "FLT3-TKD only (~5%)", "FLT3-WT (~70%)"], "values": [25, 5, 70]}}, "11": {"type": "donut_resistance", "title": "FLT3-Resistance Mechanism Distribution (Smith ADMIRAL)", "data": {"labels": ["Ras/MAPK", "FLT3 F691L", "TP53-aneuploidy", "Other / multiple", "DNMT3A/NPM1 (responsive)"], "values": [40, 25, 12, 13, 10]}}, "12": {"type": "waterfall_calc", "title": "FLT3-Resistance Mortality Calculation Chain (US/yr)", "data": {"labels": ["New AML cases", "FLT3-mut (30%)", "FLT3-ITD (25%)", "Progress on FLT3i (~70%)", "R/R FLT3-mut/yr", "Annual deaths"], "values": [20000, 6000, 5000, 3500, 3500, 3500]}}, "13": {"type": "bar_os", "title": "Median OS Comparison \u00b7 5.7 mo = Advanced Pancreatic", "data": {"diseases": ["Frontline FLT3-mut", "HSCT-bridged R/R", "3rd-line+ overall", "Post-FLT3i+ven", "Glioblastoma (ref)", "Pancreatic (ref)"], "months": [19.3, 21.5, 7.1, 5.7, 8.0, 6.0]}}, "19": {"type": "heatmap_bypass", "title": "Resistance Mechanism \u00d7 BiRAGAS Target Orthogonality", "data": {"x": ["F691L", "Ras/MAPK", "BCL2 escape", "TP53-aneuploidy", "BM niche", "TKD beyond F691L"], "y": ["GABARAPL1+NBR1", "WDR4/HEMK1", "DAXX", "MLYCD", "DPAGT1", "POLR2C", "CCT8+IKZF1", "CMKLR1"], "z": [[1, 1, 1, 1, 0, 1], [1, 1, 0.7, 1, 0, 1], [1, 1, 1, 0.8, 0, 1], [1, 1, 1, 1, 0, 1], [1, 1, 1, 0.7, 0, 1], [1, 1, 1, 0.7, 0, 1], [1, 1, 1, 0.7, 0, 1], [1, 1, 0.6, 0.6, 0, 1]]}}, "20": {"type": "bar_npv", "title": "Per-Target Risk-Adjusted NPV ($M) \u00b7 Bear / Base / Bull", "data": {"genes": ["CCT8+IKZF1", "MLYCD", "POLR2C+CDK9i", "WDR4+OTS167", "GABARAPL1+NBR1"], "bear": [280, 160, 220, 120, 80], "base": [420, 240, 350, 200, 130], "bull": [560, 320, 480, 280, 180]}}, "21": {"type": "funnel_pos", "title": "Compound PoS Funnel \u00b7 Discovery \u2192 Approval", "data": {"stages": ["Discovery", "Pre-clinical lead", "Phase I init", "Phase I done", "Phase II done (CR\u226525%)", "Phase III done", "Approval"], "pos": [6.5, 16, 23, 28, 59, 90, 95]}}, "22": {"type": "scatter_comps", "title": "AI/HCLS Platform Comparables \u00b7 EV vs Revenue", "data": {"names": ["Recursion", "Tempus", "Schr\u00f6dinger", "Insitro", "Foundation Med", "Flatiron", "Owkin", "BiRAGAS Y5 base", "BiRAGAS Y5 upside"], "revenue": [60, 700, 200, 50, 200, 140, 30, 200, 200], "ev": [8000, 8000, 3000, 2500, 5300, 1900, 1000, 3000, 6000], "is_birag": ["false", "false", "false", "false", "false", "false", "false", "true", "true"]}}, "23": {"type": "stacked_revenue", "title": "5-Year Revenue Build by Stream ($K)", "data": {"years": [2026, 2027, 2028, 2029, 2030], "subscription": [200, 3500, 12000, 35000, 90000], "perproject": [900, 3500, 8000, 16000, 40000], "api": [100, 1000, 3000, 10000, 24000], "oem": [300, 1500, 5500, 13000, 26000], "codev": [0, 500, 1500, 6000, 20000]}}, "24": {"type": "line_pl", "title": "Revenue & EBITDA \u00b7 Breakeven Year 4", "data": {"years": [2026, 2027, 2028, 2029, 2030], "revenue": [1500, 10000, 30000, 80000, 200000], "ebitda": [-7525, -11000, -9300, 4100, 48000]}}, "25": {"type": "line_aml", "title": "AML-Specific Revenue Trajectory ($K)", "data": {"years": [2026, 2027, 2028, 2029, 2030], "feasibility": [200, 800, 2000, 3500, 5000], "upfront": [0, 0, 1500, 2500, 3000], "milestones": [0, 0, 0, 2500, 10000]}}, "26": {"type": "cash_flow", "title": "Cash Flow & Runway \u00b7 5-Year", "data": {"years": [2026, 2027, 2028, 2029, 2030], "burn": [-7525, -11000, -9300, 4100, 48000], "external": [0, 0, 40000, 0, 0], "ending": [12475, 1475, 32175, 36275, 84275]}}, "27": {"type": "donut_usefunds", "title": "Use of $20M Series A \u00b7 22.5% AML-tagged", "data": {"labels": ["Engineering & AI Infra", "Sales \u00b7 Mktg \u00b7 CS", "Clinical & Reg", "External Wet-Lab", "Strategic BD", "Working Capital"], "values": [3000, 5000, 400, 7000, 2600, 2000]}}, "28": {"type": "stacked_captable", "title": "Cap Table Dilution Waterfall", "data": {"rounds": ["Pre Series A", "Post Series A", "Post Series B", "At Exit"], "founders": [75, 62, 45, 45], "esop": [10, 12, 10, 10], "seriesA": [0, 17, 13, 12], "seriesB": [0, 0, 20, 18], "seriesC": [0, 0, 0, 5], "pool": [15, 9, 12, 10]}}, "29": {"type": "bubble_exit", "title": "Exit Scenarios \u00b7 Year \u00d7 Exit Value \u00d7 Multiple", "data": {"names": ["Downside", "Strategic", "Base", "Upside"], "year": [6, 4, 5, 5], "ev": [1.0, 1.5, 3.0, 6.0], "multiple": [8.5, 12.8, 25.5, 51.0], "irr": [53, 89, 92, 120]}}, "30": {"type": "heatmap_acquirers", "title": "Strategic Acquirer Universe \u00b7 Fit by Category", "data": {"x": ["Asset value", "Platform fit", "M&A history 2018-25", "Capital availability"], "y": ["AI/Cloud (NVDA\u00b7Anthropic\u00b7GOOGL)", "Big Pharma (Roche\u00b7Pfizer\u00b7BMY)", "Asian Bio (Samsung\u00b7Daiichi)", "Tech-Bio (Tempus\u00b7RXRX\u00b7SDGR)", "Genomics (ILMN\u00b7TXG\u00b7TMO)", "HCLS IT (IQVIA\u00b7Veeva)", "Diagnostics (Guardant\u00b7Natera\u00b7NTRA)", "Sovereign / Crossover"], "z": [[0.7, 1.0, 0.9, 1.0], [1.0, 0.9, 1.0, 1.0], [0.8, 0.8, 0.7, 0.9], [0.7, 1.0, 0.6, 0.6], [0.7, 0.8, 0.8, 0.8], [0.6, 0.9, 0.7, 0.7], [0.8, 0.8, 0.6, 0.6], [0.4, 0.5, 0.5, 1.0]]}}, "31": {"type": "heatmap_sensitivity", "title": "Two-Way Sensitivity \u00b7 Y5 EV ($M)", "data": {"multiples": [10, 12, 15, 18, 22, 25, 30], "revenues": [80, 120, 160, 200, 250, 300, 400], "z": [[800, 960, 1200, 1440, 1760, 2000, 2400], [1200, 1440, 1800, 2160, 2640, 3000, 3600], [1600, 1920, 2400, 2880, 3520, 4000, 4800], [2000, 2400, 3000, 3600, 4400, 5000, 6000], [2500, 3000, 3750, 4500, 5500, 6250, 7500], [3000, 3600, 4500, 5400, 6600, 7500, 9000], [4000, 4800, 6000, 7200, 8800, 10000, 12000]]}}};
+    const slides = document.querySelectorAll('.slide');
+    const audio = document.getElementById('audio');
+    const playBtn = document.getElementById('playBtn');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const autoBtn = document.getElementById('autoBtn');
+    const progress = document.getElementById('progress');
+    const audioBar = document.getElementById('audioBar');
+    const tocToggle = document.getElementById('tocToggle');
+    const toc = document.getElementById('toc');
+    let cur = 0; let autoAdvance = true; let isPlaying = false;
+
+    const LAYOUT_BASE = {
+      paper_bgcolor: 'rgba(0,0,0,0)',
+      plot_bgcolor: 'rgba(255,255,255,0.04)',
+      font: {color:'#ffffff', family:'-apple-system, BlinkMacSystemFont, system-ui', size:11},
+      margin: {l:60, r:30, t:40, b:60},
+      xaxis: {gridcolor:'rgba(255,255,255,0.10)', zerolinecolor:'rgba(255,255,255,0.25)', color:'#ffffff'},
+      yaxis: {gridcolor:'rgba(255,255,255,0.10)', zerolinecolor:'rgba(255,255,255,0.25)', color:'#ffffff'},
+      legend: {font:{color:'#ffffff'}, bgcolor:'rgba(0,0,0,0)'},
+      title: {font:{color:'#ffffff', size:13}}
+    };
+    const CFG = {responsive:true, displayModeBar:false};
+    const C1='#64b5f6', C2='#ba68c8', C3='#ff8a65';
+    const ACCENT='#4fc3f7', HI='#ffd54f', GOOD='#81c784', BAD='#e57373', WARN='#ffb74d';
+
+    function deepMerge(a, b) {
+      const out = JSON.parse(JSON.stringify(a));
+      for (const k in b) {
+        if (b[k] && typeof b[k] === 'object' && !Array.isArray(b[k])) out[k] = deepMerge(out[k] || {}, b[k]);
+        else out[k] = b[k];
+      }
+      return out;
+    }
+
+    function renderChart(idx) {
+      const cont = document.getElementById('chart-' + idx);
+      if (!cont) return;
+      if (cont.dataset.rendered === '1') return;
+      const cfg = CHARTS[idx]; if (!cfg) return;
+      const t = cfg.type, d = cfg.data;
+      let traces = [], lay = {title: cfg.title};
+
+      if (t === 'bar_mortality') {
+        const colors = d.values.map((v,i) => i >= 4 ? BAD : (i >= 2 ? WARN : ACCENT));
+        traces = [{x:d.groups, y:d.values, type:'bar', marker:{color:colors},
+                   text:d.values.map(v=>v.toLocaleString()), textposition:'outside', textfont:{color:'#fff'}}];
+        lay = {...lay, yaxis:{title:'Annual US patients'}, showlegend:false};
+      }
+      else if (t === 'donut_flt3' || t === 'donut_resistance' || t === 'donut_usefunds') {
+        const colors = (t === 'donut_flt3') ? [BAD, WARN, GOOD] :
+                       (t === 'donut_resistance') ? [BAD, WARN, '#ffd54f', C2, GOOD] :
+                       [ACCENT, '#81d4fa', WARN, BAD, C2, GOOD];
+        traces = [{type:'pie', hole:0.55, labels:d.labels, values:d.values,
+                   marker:{colors:colors, line:{color:'#0a1929', width:2}},
+                   textinfo:'label+percent', textfont:{color:'#fff', size:11}}];
+        lay = {...lay, showlegend:false};
+      }
+      else if (t === 'waterfall_calc') {
+        const colors = ['#4fc3f7','#81d4fa','#ba68c8','#ffd54f','#ffb74d','#e57373'];
+        traces = [{x:d.labels, y:d.values, type:'bar', marker:{color:colors},
+                   text:d.values.map(v=>v.toLocaleString()), textposition:'outside', textfont:{color:'#fff'}}];
+        lay = {...lay, yaxis:{title:'Patients/yr (log)', type:'log'}, showlegend:false};
+      }
+      else if (t === 'bar_os') {
+        const colors = d.months.map(m => m >= 18 ? GOOD : (m >= 10 ? WARN : BAD));
+        traces = [{x:d.diseases, y:d.months, type:'bar', marker:{color:colors},
+                   text:d.months.map(m=>m+' mo'), textposition:'outside', textfont:{color:'#fff'}}];
+        lay = {...lay, yaxis:{title:'Median OS (months)'}, showlegend:false, xaxis:{tickangle:-25}};
+      }
+      else if (t === 'heatmap_bypass' || t === 'heatmap_acquirers' || t === 'heatmap_sensitivity') {
+        let zdata = d.z, xdata = d.x || d.multiples, ydata = d.y || d.revenues;
+        if (t === 'heatmap_sensitivity') {
+          xdata = d.multiples.map(m=>m+'×');
+          ydata = d.revenues.map(r=>'$'+r+'M');
+        }
+        traces = [{z:zdata, x:xdata, y:ydata, type:'heatmap',
+                   colorscale: t === 'heatmap_sensitivity'
+                     ? [[0,'#0a1929'],[0.2,'#1e3a5f'],[0.4,'#4fc3f7'],[0.6,'#ffd54f'],[0.8,'#ff8a65'],[1.0,'#81c784']]
+                     : [[0,'#0a1929'],[0.3,'#1e3a5f'],[0.6,'#4fc3f7'],[0.9,'#ffd54f'],[1.0,'#81c784']],
+                   showscale:true, colorbar:{tickfont:{color:'#fff'}}}];
+        lay = {...lay, height:420, xaxis:{tickangle:-15}};
+      }
+      else if (t === 'bar_npv') {
+        traces = [
+          {x:d.genes, y:d.bear, type:'bar', name:'Bear ($M)', marker:{color:BAD}},
+          {x:d.genes, y:d.base, type:'bar', name:'Base ($M)', marker:{color:HI}},
+          {x:d.genes, y:d.bull, type:'bar', name:'Bull ($M)', marker:{color:GOOD}},
+        ];
+        lay = {...lay, barmode:'group', yaxis:{title:'Risk-Adj NPV ($M)'}};
+      }
+      else if (t === 'funnel_pos') {
+        traces = [{type:'funnel', y:d.stages, x:d.pos,
+                   marker:{color:[BAD,WARN,'#ffd54f',ACCENT,C2,GOOD,'#81d4fa']},
+                   textinfo:'value+percent initial'}];
+        lay = {...lay, height:420};
+      }
+      else if (t === 'scatter_comps') {
+        const sizes = d.ev.map(e => Math.max(15, Math.sqrt(e)/2));
+        const colors = d.is_birag.map(f => f === 'true' ? HI : ACCENT);
+        traces = [{x:d.revenue, y:d.ev, mode:'markers+text', type:'scatter',
+                   marker:{size:sizes, color:colors, line:{color:'#fff', width:1}},
+                   text:d.names, textposition:'top center', textfont:{color:'#fff', size:10}}];
+        lay = {...lay, xaxis:{title:'Revenue ($M, log)', type:'log'},
+               yaxis:{title:'Enterprise Value ($M, log)', type:'log'},
+               height:420, showlegend:false};
+      }
+      else if (t === 'stacked_revenue') {
+        traces = [
+          {x:d.years, y:d.subscription, type:'bar', name:'Subscription', marker:{color:ACCENT}},
+          {x:d.years, y:d.perproject,   type:'bar', name:'Per-Project',  marker:{color:C2}},
+          {x:d.years, y:d.api,          type:'bar', name:'API',          marker:{color:HI}},
+          {x:d.years, y:d.oem,          type:'bar', name:'OEM',          marker:{color:WARN}},
+          {x:d.years, y:d.codev,        type:'bar', name:'Co-Dev',       marker:{color:GOOD}},
+        ];
+        lay = {...lay, barmode:'stack', yaxis:{title:'Revenue ($K)'}, xaxis:{tickformat:'d'}};
+      }
+      else if (t === 'line_pl') {
+        traces = [
+          {x:d.years, y:d.revenue, mode:'lines+markers', name:'Revenue', line:{color:ACCENT, width:3}, marker:{size:10}},
+          {x:d.years, y:d.ebitda,  mode:'lines+markers', name:'EBITDA',  line:{color:HI, width:3}, marker:{size:10}},
+        ];
+        lay = {...lay, yaxis:{title:'$K · zero-line shows EBITDA breakeven', zeroline:true, zerolinecolor:GOOD, zerolinewidth:2}, xaxis:{tickformat:'d'}};
+      }
+      else if (t === 'line_aml') {
+        traces = [
+          {x:d.years, y:d.feasibility, type:'bar', name:'Feasibility / Per-Project', marker:{color:ACCENT}},
+          {x:d.years, y:d.upfront,     type:'bar', name:'Co-Dev upfront (amortized)', marker:{color:C2}},
+          {x:d.years, y:d.milestones,  type:'bar', name:'Co-Dev milestones',          marker:{color:HI}},
+        ];
+        lay = {...lay, barmode:'stack', yaxis:{title:'AML Revenue ($K)'}, xaxis:{tickformat:'d'}};
+      }
+      else if (t === 'cash_flow') {
+        traces = [
+          {x:d.years, y:d.burn,     type:'bar', name:'Burn / Generation', marker:{color:d.burn.map(v=>v<0?BAD:GOOD)}},
+          {x:d.years, y:d.external, type:'bar', name:'External capital',   marker:{color:HI}},
+          {x:d.years, y:d.ending,   type:'scatter', mode:'lines+markers', name:'Ending cash', line:{color:ACCENT, width:3}, marker:{size:12}, yaxis:'y2'},
+        ];
+        lay = {...lay, barmode:'relative',
+               yaxis:{title:'Burn / Capital ($K)'},
+               yaxis2:{title:'Ending cash ($K)', side:'right', overlaying:'y', gridcolor:'rgba(0,0,0,0)', color:ACCENT},
+               xaxis:{tickformat:'d'}};
+      }
+      else if (t === 'stacked_captable') {
+        traces = [
+          {x:d.rounds, y:d.founders, type:'bar', name:'Founders', marker:{color:ACCENT}},
+          {x:d.rounds, y:d.esop,     type:'bar', name:'ESOP',     marker:{color:'#81d4fa'}},
+          {x:d.rounds, y:d.seriesA,  type:'bar', name:'Series A', marker:{color:HI}},
+          {x:d.rounds, y:d.seriesB,  type:'bar', name:'Series B', marker:{color:WARN}},
+          {x:d.rounds, y:d.seriesC,  type:'bar', name:'Series C', marker:{color:BAD}},
+          {x:d.rounds, y:d.pool,     type:'bar', name:'Pool',     marker:{color:'#90a4ae'}},
+        ];
+        lay = {...lay, barmode:'stack', yaxis:{title:'% Ownership', range:[0, 100]}};
+      }
+      else if (t === 'bubble_exit') {
+        const colors = d.names.map((n,i) => i === 0 ? BAD : (i === 1 ? WARN : (i === 2 ? GOOD : HI)));
+        const sizes = d.multiple.map(m => Math.max(20, m * 1.5));
+        traces = [{x:d.year, y:d.ev, mode:'markers+text', type:'scatter',
+                   marker:{size:sizes, color:colors, line:{color:'#fff', width:2}},
+                   text:d.names.map((n,i) => n+'\n'+d.multiple[i]+'×'),
+                   textposition:'middle center', textfont:{color:'#000', size:10, family:'sans-serif'}}];
+        lay = {...lay, xaxis:{title:'Exit Year', dtick:1, range:[3.5, 6.5]},
+               yaxis:{title:'Exit Value ($B)'},
+               height:420, showlegend:false};
+      }
+
+      Plotly.newPlot(cont, traces, deepMerge(LAYOUT_BASE, lay), CFG);
+      cont.dataset.rendered = '1';
+    }
+
+    function show(i) {
+      cur = Math.max(0, Math.min(TOTAL - 1, i));
+      slides.forEach((s, idx) => s.classList.toggle('active', idx === cur));
+      progress.textContent = (cur + 1) + ' / ' + TOTAL;
+      audio.src = AUDIO_FILES[cur]; audioBar.style.width = '0%';
+      document.querySelectorAll('.toc a').forEach((a, idx) => a.classList.toggle('active', idx === cur));
+      if (isPlaying) audio.play().catch(()=>{});
+      setTimeout(() => {
+        document.querySelectorAll('.slide.active .chart').forEach(c => {
+          renderChart(parseInt(c.id.replace('chart-', ''), 10));
+        });
+      }, 50);
+    }
+    function togglePlay() {
+      if (audio.paused) { audio.play().then(()=>{isPlaying=true;playBtn.textContent='⏸ Pause';}).catch(()=>{}); }
+      else { audio.pause(); isPlaying=false; playBtn.textContent='▶ Play'; }
+    }
+    audio.addEventListener('timeupdate', () => {
+      if (audio.duration) audioBar.style.width = (audio.currentTime / audio.duration * 100) + '%';
+    });
+    audio.addEventListener('ended', () => {
+      audioBar.style.width = '100%';
+      if (autoAdvance && cur < TOTAL - 1) setTimeout(()=>show(cur + 1), 600);
+      else { isPlaying=false; playBtn.textContent='▶ Play'; }
+    });
+    prevBtn.addEventListener('click', () => show(cur - 1));
+    nextBtn.addEventListener('click', () => show(cur + 1));
+    playBtn.addEventListener('click', togglePlay);
+    autoBtn.addEventListener('click', () => {
+      autoAdvance = !autoAdvance;
+      autoBtn.textContent = autoAdvance ? '↻ Auto' : '⊘ Manual';
+      autoBtn.style.opacity = autoAdvance ? '1' : '0.5';
+    });
+    tocToggle.addEventListener('click', () => toc.classList.toggle('open'));
+    document.querySelectorAll('.toc a').forEach((a, idx) => {
+      a.addEventListener('click', (e) => { e.preventDefault(); show(idx); toc.classList.remove('open'); });
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); show(cur + 1); }
+      else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); show(cur - 1); }
+      else if (e.key === ' ') { e.preventDefault(); togglePlay(); }
+      else if (e.key === 'Home') show(0);
+      else if (e.key === 'End') show(TOTAL - 1);
+      else if (e.key === 'Escape') toc.classList.remove('open');
+    });
+    window.addEventListener('resize', () => {
+      document.querySelectorAll('.chart[data-rendered="1"]').forEach(c => Plotly.Plots.resize(c));
+    });
+    show(0);
+  </script>
+</body>
+</html>
